@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2B1B14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NE Costing">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>North End Costing</title>
+<style>
+:root{
+  --bean:#2B1B14; --bean2:#4A2E22; --cream:#F6F0E6; --card:#FFFFFF; --line:#E8DFD2;
+  --ink:#231A15; --mute:#7A6A5E; --caramel:#C8873A; --caramel2:#F3E3CC;
+  --up:#C0392B; --upbg:#FBE9E6; --down:#1E8E5A; --downbg:#E3F4EA; --warn:#B7791F; --warnbg:#FFF4DD;
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--bean);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+.top .ttl{flex:1;min-width:0}
+.top .ttl b{display:block;font-size:17px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl small{opacity:.7;font-size:12px}
+.iconbtn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08)}
+.iconbtn svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.status{font-size:12px;text-align:center;color:var(--mute);padding:6px 0 0}
+main{padding:12px 14px}
+/* cards */
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin:0 0 12px;box-shadow:0 1px 0 rgba(43,27,20,.04),0 6px 18px -12px rgba(43,27,20,.25)}
+.card h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.card h3 small{font-weight:500;color:var(--mute);font-size:12px}
+.hero{background:linear-gradient(145deg,#3A2419,#1E120D);color:#fff}
+.hero .k{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:1px}
+.hero .big{font-size:30px;font-weight:800;margin:4px 0 2px}
+.hero .sub{opacity:.8;font-size:13px}
+.pills{display:flex;gap:8px;margin-top:14px}
+.pill{flex:1;border-radius:12px;padding:10px 8px;text-align:center;background:rgba(255,255,255,.08)}
+.pill b{display:block;font-size:22px}
+.pill span{font-size:11.5px;opacity:.85}
+.pill.up b{color:#FF8A7A}.pill.down b{color:#6FE0A6}
+/* rows */
+.row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row.tap{cursor:pointer}
+.row .nm{flex:1;min-width:0}
+.row .nm b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm small{color:var(--mute);font-size:12px}
+.row .val{text-align:right;white-space:nowrap}
+.row .val b{display:block;font-size:16px}
+.chev{width:14px;height:14px;stroke:#BBA996;fill:none;stroke-width:2.4;flex:none}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;margin-left:6px;vertical-align:2px;letter-spacing:.3px}
+.tag.new{background:var(--caramel);color:#fff}
+.tag.old{background:#EFE7DC;color:var(--mute)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.d{font-size:12.5px;font-weight:700;padding:2px 7px;border-radius:8px;display:inline-block}
+.d.up{color:var(--up);background:var(--upbg)}.d.down{color:var(--down);background:var(--downbg)}.d.same{color:var(--mute);background:#F1EBE2}
+/* segmented */
+.seg{display:flex;background:#EDE4D7;border-radius:12px;padding:3px;margin:0 0 12px}
+.seg button{flex:1;padding:8px 0;border-radius:9px;font-weight:600;color:var(--mute)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sect{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:16px 4px 8px}
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs .wrap{display:flex}
+.tabs button{flex:1;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--mute);font-weight:600}
+.tabs svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--bean)}
+.tabs button.on svg{stroke:var(--caramel)}
+/* chart */
+.chart{width:100%;height:auto;display:block;touch-action:pan-y}
+.chart text{font-size:10.5px;fill:var(--mute)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;margin:6px -2px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:6px 11px;border-radius:20px;background:#F1EBE2;font-size:12.5px;font-weight:600;color:var(--mute)}
+.chip.on{background:var(--bean);color:#fff}
+/* detail */
+.dhead .t{font-size:22px;font-weight:800;margin:2px 0}
+.dhead .s{color:var(--mute);font-size:13px}
+.bigcost{font-size:34px;font-weight:800;letter-spacing:-.5px}
+.split{display:flex;height:12px;border-radius:8px;overflow:hidden;margin:10px 0 8px}
+.split i{display:block}
+.legend{display:flex;justify-content:space-between;font-size:13px;padding:5px 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.note{font-size:13px;color:var(--mute);background:#F6F1EA;border-radius:12px;padding:10px 12px}
+.warnbox{font-size:13px;color:#7A4E08;background:var(--warnbg);border-radius:12px;padding:10px 12px;margin-top:8px}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;background:var(--bean);color:#fff;font-weight:700;text-align:center}
+.btn.light{background:#fff;color:var(--bean);border:1.5px solid var(--bean)}
+.rep h4{margin:14px 0 6px;font-size:13.5px}
+.rep ul{margin:0;padding-left:18px}.rep li{margin:3px 0}
+/* lock */
+.lock{position:fixed;inset:0;z-index:20;background:radial-gradient(120% 80% at 50% 0%,#4A2E22,#1A0F0B);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
+.lock .box{width:100%;max-width:340px;text-align:center}
+.lock h1{font-size:24px;margin:14px 0 4px}
+.lock p{opacity:.75;margin:0 0 22px;font-size:14px}
+.lock input{width:100%;padding:15px;border-radius:14px;border:0;font-size:17px;text-align:center;margin-bottom:12px;outline:none}
+.lock .err{color:#FFB4A8;font-size:13px;min-height:18px;margin-bottom:6px}
+.lock .btn{background:var(--caramel)}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.spark{width:64px;height:24px;flex:none}
+.search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);font-size:15px;margin-bottom:12px;background:#fff;outline:none}
+</style>
+</head>
+<body>
+<div id="lock" class="lock" style="display:none">
+  <div class="box">
+    <svg width="64" height="64" viewBox="0 0 64 64"><ellipse cx="32" cy="32" rx="19" ry="26" transform="rotate(35 32 32)" fill="#C8873A"/><path d="M20 47c10-6 14-24 24-30" stroke="#2B1B14" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+    <h1>North End Costing</h1>
+    <p>Coffee costs, version by version</p>
+    <input id="pw" type="password" placeholder="App password" autocomplete="current-password" enterkeyhint="go">
+    <div class="err" id="pwerr"></div>
+    <button class="btn" id="pwgo">Open</button>
+  </div>
+</div>
+
+<div class="top"><div class="wrap" style="display:flex;align-items:center;gap:10px;width:100%">
+  <button class="iconbtn" id="back" style="display:none" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div class="ttl"><b id="ttl">North End Costing</b><small id="sub"></small></div>
+  <button class="iconbtn" id="share" style="display:none" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M4 12v8h16v-8M12 3v13M7 8l5-5 5 5"/></svg></button>
+  <button class="iconbtn" id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+</div></div>
+<div class="wrap"><div class="status" id="status"></div><main id="view"></main></div>
+
+<nav class="tabs"><div class="wrap">
+  <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-tab="coffees"><svg viewBox="0 0 24 24"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 9h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2M12 3v2"/></svg>Coffees</button>
+  <button data-tab="beans"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="6.5" ry="9" transform="rotate(30 12 12)"/><path d="M8 18c4-3 4-9 8-12"/></svg>Green beans</button>
+  <button data-tab="versions"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M3.5 12a8.5 8.5 0 1 0 2.5-6M3 4v4h4"/></svg>Versions</button>
+</div></nav>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+/* ═════════════════ settings ═════════════════ */
+const RETAIL = [ // our own retail coffees, in the order we show them. Anything else (new or client) is listed below them automatically.
+ ['FG-EspressoRoast','Espresso Roast','Medium roast'],['FG-French Roast','French Roast','Dark roast'],
+ ['FG-NicaraguaZaragoza','Nicaragua','Dark roast'],['FG-BrazilYellowBourbon','Brazil','Medium roast'],
+ ['FG-ViennaRoast','Vienna Roast','Dark roast'],['FG-PNG','Papua New Guinea','Light roast'],
+ ['FG-Colombia Huila','Colombia','Medium roast'],['FG-Colombia Decaf','Colombia Decaf','Medium roast'],
+ ['FG-Sumatra Mandheling','Sumatra','Medium-dark roast'],['FG-Sumatra Decaf','Decaf Sumatra','Medium-dark roast'],
+ ['FG-Costarica','Costa Rica','Medium roast'],['FG-Kenya Karimikui','Kenya','Light roast'],
+ ['FG-Ethiopia','Ethiopia','Light roast'],['FG-Central Roast','Central Roast','Dark roast'],
+ ['FG-Hill Tract Blend','Hill Tract Blend','Medium roast'],['FG-Breakfast Blend','Breakfast Blend','Medium roast'],
+ ['FG-White Canary B1','White Canary','Blend'],['FG-Trujo','Trujo','Central Roast blend']];
+const RET = Object.fromEntries(RETAIL.map(r=>[r[0],{name:r[1],roast:r[2]}]));
+const SIZES = [['250','250g'],['400','400g'],['1000','1kg']];
+const COL = {coffee:'#6B3E26', pack:'#C8873A', over:'#E6C9A0'};
+
+/* ═════════════════ state ═════════════════ */
+const LS = (k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){return null} };
+let D = null;            // data from Drive
+let V = [];              // versions sorted by date
+const S = { tab:'home', size: LS('nec_size')||'1000', stack:[] };
+const $ = id => document.getElementById(id);
+
+/* ═════════════════ formatting ═════════════════ */
+const tk = n => n==null||isNaN(n) ? '—' : '৳' + Math.round(n).toLocaleString('en-IN');
+const plain = n => Math.round(n).toLocaleString('en-IN');
+const kg = n => (Math.round(n*100)/100).toLocaleString('en-IN');
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dShort = iso => { const d=new Date(iso); return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear(); };
+const sizeLabel = s => s==='1000'?'1kg': s==='2000'?'2kg': s+'g';
+function delta(n, unit){
+  if(n==null || isNaN(n)) return '';
+  const r=Math.round(n);
+  if(r===0) return '<span class="d same">no change</span>';
+  return r>0 ? `<span class="d up">▲ ${tk(r)}${unit||''}</span>` : `<span class="d down">▼ ${tk(-r)}${unit||''}</span>`;
+}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEEP_UP = /^(PNG|AA|HG|EP|SHB|GC|MTGB|SS|NY|SW|DSL|B\d)$/;
+function pretty(s){
+  s = String(s).replace(/\(AT\)/gi,'').replace(/\bmedum\b/gi,'Medium').replace(/X\s*\d+\s*BAGS/gi,'').replace(/\b\d+\s*KG\b/gi,'')
+       .replace(/\s+/g,' ').replace(/\s+([,)\-])/g,'$1').trim().replace(/[,\-]$/,'').trim();
+  return s.split(' ').map(w => KEEP_UP.test(w)||!/^[A-ZÀ-Þ]{2,}/.test(w) ? w : w.charAt(0)+w.slice(1).toLowerCase()).join(' ');
+}
+const verShort = v => { if(v.src!=='live') return v.name; const m=String(v.name).match(/V\d+(?:\.\d+)*/i); return m?m[0].toUpperCase():v.name.replace(/\.xlsx$/i,''); };
+const beanName = b => (D.beanNames && D.beanNames[b]) || pretty(b);
+function itemName(key, it){ if(RET[key]) return RET[key].name; return pretty((it&&it.n)||key).replace(/^(Blended|Roasted)[- ]+/i, m=>m.trim().replace(/-$/,'')+' '); }
+const typeLabel = t => t==='FG' ? 'Finished coffee' : t==='SFGB' ? 'Blend (roasted, before packing)' : 'Roasted beans (before packing)';
+
+/* ═════════════════ data helpers ═════════════════ */
+const live = () => V.filter(v=>v.src==='live');
+const latest = () => V[V.length-1];
+const latestLive = () => live().slice(-1)[0];
+function prevLiveOf(v){ const L=live(); const i=L.indexOf(v); return i>0?L[i-1]:null; }
+function itemAt(v,key){ return v && v.items ? v.items[key] : null; }
+function mainSize(it){ if(!it||!it.c) return '1000'; return it.c['1000']!=null?'1000':Object.keys(it.c)[0]; }
+function sizeFor(it,want){ return it && it.c && it.c[want]!=null ? want : mainSize(it); }
+function cost(v,key,size){ const it=itemAt(v,key); return it&&it.c? (it.c[size]!=null?it.c[size]:null) : null; }
+/** value now vs the previous version that has a value */
+function change(key,size,uptoIdx){
+  const i = uptoIdx==null? V.length-1 : uptoIdx;
+  const now = cost(V[i],key,size); if(now==null) return {now:null,diff:null};
+  for(let j=i-1;j>=0;j--){ const p=cost(V[j],key,size); if(p!=null) return {now, diff:now-p, prev:V[j]}; }
+  return {now, diff:null};
+}
+function fgKeys(v){
+  v = v||latestLive()||latest();
+  const keys = Object.keys(v.items||{}).filter(k=>v.items[k].t==='FG' && !v.items[k].h);
+  const ret = RETAIL.map(r=>r[0]).filter(k=>keys.includes(k));
+  const other = keys.filter(k=>!RET[k]).sort((a,b)=>itemName(a,v.items[a]).localeCompare(itemName(b,v.items[b])));
+  return {ret, other};
+}
+function isNew(v,key){ const p=prevLiveOf(v); return !!(p && v.items && v.items[key] && !p.items[key]); }
+
+/* recipe links: which roast / blend / bean a recipe line points to, worked out per version */
+const _links = new Map();
+function nrm(s){ return String(s).toLowerCase().replace(/medum/g,'medium').replace(/blended|roasted/g,'').replace(/[^a-z0-9]/g,''); }
+function sim(a,b){ // 2*LCS/(len a+len b)
+  if(!a.length||!b.length) return 0;
+  let prev=new Array(b.length+1).fill(0);
+  for(let i=1;i<=a.length;i++){ const cur=[0]; for(let j=1;j<=b.length;j++) cur[j]= a[i-1]===b[j-1]? prev[j-1]+1 : Math.max(prev[j],cur[j-1]); prev=cur; }
+  return 2*prev[b.length]/(a.length+b.length);
+}
+function links(v){
+  if(_links.has(v)) return _links.get(v);
+  const out={}, items=v.items||{}, beansL={};
+  Object.keys(v.beans||{}).forEach(b=>beansL[b.trim().toLowerCase()]=b);
+  for(const [k,it] of Object.entries(items)){
+    if(!it.rec) continue;
+    out[k]=it.rec.map(([nm,ty,q,uc])=>{
+      if(it.t==='SFG'){ const b=beansL[nm.trim().toLowerCase()]; return b?{bean:b}:null; }
+      const want=/blend/i.test(ty)?'SFGB':'SFG'; let best=null,bs=0,nb=null,ns=0;
+      for(const [kk,c] of Object.entries(items)){
+        if(c.t!==want) continue;
+        let r=Math.max(sim(nrm(nm),nrm(c.n+c.r)), sim(nrm(nm),nrm(c.n)));
+        if(r>ns){ns=r;nb=kk;}
+        if(c.c['1000']!=null && Math.abs(c.c['1000']-uc)<0.01 && r>=0.5) r+=0.3;   // the price actually used decides
+        if(r>bs){bs=r;best=kk;}
+      }
+      if(bs<0.75) return null;
+      // the name points to a different roast/blend than the price that was typed in → flag it
+      const rw = t => ['light','medium','dark'].filter(w=>String(t).toLowerCase().replace(/medum/g,'medium').includes(w)).join();
+      const same = (a,b)=>rw(a)===rw(b);
+      const named = (nb!==best && ns>=0.9 && same(nm, items[nb].n+' '+items[nb].r) && !same(nm, items[best].n+' '+items[best].r)
+                     && items[nb].c['1000']!=null && Math.abs(items[nb].c['1000']-uc)>=1) ? nb : null;
+      return {item:best, named};
+    });
+  }
+  _links.set(v,out); return out;
+}
+/** recipe lines whose typed price no longer matches the current cost of what they use */
+function staleLines(v,key){
+  const it=itemAt(v,key); if(!it||!it.rec) return [];
+  const L=links(v)[key]||[], res=[];
+  it.rec.forEach((r,i)=>{
+    const l=L[i]; if(!l) return;
+    if(l.named){ const nn=v.items[l.named]; res.push({i, used:r[3], now:nn.c['1000'], name:itemName(l.named,nn), wrong:itemName(l.item,v.items[l.item])}); return; }
+    const now = l.bean ? v.beans[l.bean] : (v.items[l.item].c['1000']);
+    if(now!=null && Math.abs(now-r[3])>=1) res.push({i, used:r[3], now, name: l.bean?beanName(l.bean):itemName(l.item,v.items[l.item])});
+  });
+  return res;
+}
+function usedBy(v,target,isBean){
+  const L=links(v), res=[];
+  for(const [k,ls] of Object.entries(L)) ls.forEach(l=>{ if(l && (isBean? l.bean===target : l.item===target) && !v.items[k].h) res.push(k); });
+  return [...new Set(res)];
+}
+function beanSeries(b){
+  const pts=[];
+  (D.shipments||[]).forEach(s=>{ if(s[0]===b) pts.push({date:s[1],y:s[2],lab:'Shipment · LC '+s[3]+' · '+s[4]}); });
+  live().forEach(v=>{ if(v.beans && v.beans[b]!=null) pts.push({date:v.date.slice(0,10),y:v.beans[b],lab:'Costing file '+verShort(v),ver:v}); });
+  pts.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  const out=[]; pts.forEach(p=>{ const last=out[out.length-1]; if(last && Math.abs(last.y-p.y)<0.01 && p.ver){ last.lab+=' · '+p.lab; return;} out.push(p); });
+  return out;
+}
+function beansInUse(v){
+  const L=links(v), s=new Set();
+  for(const [k,ls] of Object.entries(L)) if(!v.items[k].h) ls.forEach(l=>{ if(l&&l.bean) s.add(l.bean); });
+  return s;
+}
+
+/* ═════════════════ version report ═════════════════ */
+function report(v){
+  const p = (()=>{ const i=V.indexOf(v); return i>0?V[i-1]:null; })();
+  const R = {v, p, beansUp:[], beansDown:[], beansNew:[], beansGone:[], itemsNew:[], itemsGone:[], recipes:[], costUp:[], costDown:[], checks:[]};
+  if(!p) return R;
+  // coffee costs (finished goods, main size)
+  const keys = new Set([...Object.keys(v.items||{}),...Object.keys(p.items||{})]);
+  keys.forEach(k=>{
+    const a=itemAt(p,k), b=itemAt(v,k); if(!b||b.t&&b.t!=='FG'||b.h) return;
+    const s = sizeFor(b, RET[k] && b.c['1000']==null ? mainSize(b) : '1000');
+    if(a && a.c && a.c[s]!=null && b.c[s]!=null){ const d=b.c[s]-a.c[s]; if(Math.round(d)>0) R.costUp.push({k,s,d,now:b.c[s]}); else if(Math.round(d)<0) R.costDown.push({k,s,d,now:b.c[s]}); }
+  });
+  R.costUp.sort((a,b)=>b.d-a.d); R.costDown.sort((a,b)=>a.d-b.d);
+  if(v.src==='live' && p.src==='live'){
+    for(const [b,x] of Object.entries(v.beans)){ const o=p.beans[b];
+      if(o==null) R.beansNew.push({b,x}); else if(Math.round(x-o)>0) R.beansUp.push({b,x,d:x-o}); else if(Math.round(x-o)<0) R.beansDown.push({b,x,d:x-o}); }
+    for(const b of Object.keys(p.beans)) if(v.beans[b]==null) R.beansGone.push({b});
+    for(const [k,it] of Object.entries(v.items)){ if(it.h) continue; const o=p.items[k];
+      if(!o || o.h) { R.itemsNew.push(k); continue; }
+      const A=new Map(o.rec.map(r=>[r[0],r])), B=new Map(it.rec.map(r=>[r[0],r])), ch=[];
+      B.forEach((r,n)=>{ if(!A.has(n)) ch.push('added '+pretty(n)+' ('+r[2]+' kg)'); else if(Math.abs(A.get(n)[2]-r[2])>=0.001) ch.push(pretty(n)+': '+A.get(n)[2]+' kg → '+r[2]+' kg'); });
+      A.forEach((r,n)=>{ if(!B.has(n)) ch.push('removed '+pretty(n)); });
+      if(ch.length) R.recipes.push({k,ch});
+    }
+    for(const [k,it] of Object.entries(p.items)) if(!it.h && (!v.items[k] || v.items[k].h)) R.itemsGone.push({k,n:itemName(k,it)});
+  }
+  if(v.src==='live') for(const k of Object.keys(v.items)) if(!v.items[k].h) staleLines(v,k).forEach(s=>R.checks.push({k,...s}));
+  return R;
+}
+function reportText(R){
+  const v=R.v, L=[];
+  L.push('North End – costing update '+verShort(v)+' ('+dShort(v.date)+')');
+  if(!R.p){ L.push('First version on record.'); return L.join('\n'); }
+  L.push('Compared with '+verShort(R.p)+' ('+dShort(R.p.date)+')','');
+  const it = k => itemName(k, itemAt(v,k)||itemAt(R.p,k));
+  if(R.beansUp.length||R.beansDown.length||R.beansNew.length){
+    L.push('Green beans (per kg):');
+    R.beansUp.forEach(x=>L.push('• '+beanName(x.b)+' up '+tk(x.d)+' to '+tk(x.x)));
+    R.beansDown.forEach(x=>L.push('• '+beanName(x.b)+' down '+tk(-x.d)+' to '+tk(x.x)));
+    R.beansNew.forEach(x=>L.push('• New bean: '+beanName(x.b)+' at '+tk(x.x)));
+    L.push('');
+  }
+  if(R.costUp.length){ L.push('Coffees that cost more:'); R.costUp.forEach(x=>L.push('• '+it(x.k)+' '+sizeLabel(x.s)+': up '+tk(x.d)+' to '+tk(x.now))); L.push(''); }
+  if(R.costDown.length){ L.push('Coffees that cost less:'); R.costDown.forEach(x=>L.push('• '+it(x.k)+' '+sizeLabel(x.s)+': down '+tk(-x.d)+' to '+tk(x.now))); L.push(''); }
+  if(R.itemsNew.length){ L.push('New in the file: '+R.itemsNew.map(it).join(', ')); L.push(''); }
+  if(R.itemsGone.length){ L.push('No longer in the file: '+R.itemsGone.map(x=>x.n).join(', ')); L.push(''); }
+  if(R.recipes.length){ L.push('Recipe changes:'); R.recipes.forEach(x=>L.push('• '+it(x.k)+': '+x.ch.join('; '))); L.push(''); }
+  if(R.checks.length){ L.push('To check – recipe uses an old price:'); R.checks.forEach(x=>L.push('• '+it(x.k)+': '+(x.wrong? x.name+' is typed in at '+tk(x.used)+'/kg (the price of '+x.wrong+'), but it costs '+tk(x.now)+'/kg' : 'uses '+x.name+' at '+tk(x.used)+'/kg, but it now costs '+tk(x.now)+'/kg'))); }
+  return L.join('\n').trim();
+}
+
+/* ═════════════════ charts ═════════════════ */
+function lineChart(pts, opt){
+  opt=opt||{}; const W=340, H=opt.h||170, pl=8, pr=8, pt=18, pb=24;
+  const ys=pts.filter(p=>p.y!=null).map(p=>p.y);
+  if(!ys.length) return '<div class="note">No numbers recorded yet.</div>';
+  if(ys.length===1) return '<div class="note">The line chart starts when the next version is recorded. So far there is one price: '+tk(ys[0])+' ('+esc(pts.find(p=>p.y!=null).x)+').</div>';
+  let lo=Math.min(...ys), hi=Math.max(...ys); if(hi-lo<1){lo-=10;hi+=10;} const pad=(hi-lo)*0.18; lo-=pad; hi+=pad;
+  const n=pts.length, X=i=> n===1? W/2 : pl+(W-pl-pr)*i/(n-1), Y=y=> pt+(H-pt-pb)*(1-(y-lo)/(hi-lo));
+  let path='', area='', started=false, firstX=0, lastX=0;
+  pts.forEach((p,i)=>{ if(p.y==null) return; const c=X(i).toFixed(1)+','+Y(p.y).toFixed(1); path+=(started?'L':'M')+c; if(!started)firstX=X(i); lastX=X(i); started=true; });
+  area = path + `L${lastX.toFixed(1)},${H-pb}L${firstX.toFixed(1)},${H-pb}Z`;
+  const sel = opt.sel==null? pts.length-1 : opt.sel;
+  const minI = pts.findIndex(p=>p.y===Math.min(...ys)), maxI = pts.findIndex(p=>p.y===Math.max(...ys));
+  let g='';
+  pts.forEach((p,i)=>{ if(p.y==null) return; const on=i===sel;
+    g+=`<circle cx="${X(i)}" cy="${Y(p.y)}" r="${on?6:3.5}" fill="${on?'#C8873A':'#fff'}" stroke="${on?'#fff':'#6B3E26'}" stroke-width="${on?2.5:2}"/>`; });
+  const lab=(i,anchor)=>`<text x="${X(i)}" y="${H-7}" text-anchor="${anchor}">${esc(pts[i].x)}</text>`;
+  let xl = lab(0,'start') + (n>1? lab(n-1,'end') : '');
+  if(sel>0 && sel<n-1) xl += `<text x="${X(sel)}" y="${H-7}" text-anchor="middle" style="fill:#2B1B14;font-weight:700">${esc(pts[sel].x)}</text>`;
+  const tag=(i,txt)=>{ if(i<0||pts[i].y==null) return ''; const x=Math.min(Math.max(X(i),26),W-26); return `<text x="${x}" y="${Y(pts[i].y)-9}" text-anchor="middle" style="font-weight:700;fill:#4A2E22">${txt}</text>`; };
+  let tags = tag(maxI,tk(pts[maxI].y)); if(minI!==maxI) tags += tag(minI,tk(pts[minI].y));
+  const hits = pts.map((p,i)=>`<rect x="${(n===1?0:X(i)-(W/n)/2).toFixed(1)}" y="0" width="${(n===1?W:W/n).toFixed(1)}" height="${H}" fill="transparent" data-pt="${i}"/>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" data-chart="${opt.id||''}">
+   <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8873A" stop-opacity=".28"/><stop offset="1" stop-color="#C8873A" stop-opacity="0"/></linearGradient></defs>
+   <line x1="0" x2="${W}" y1="${H-pb}" y2="${H-pb}" stroke="#E8DFD2"/>
+   <path d="${area}" fill="url(#ga)"/><path d="${path}" fill="none" stroke="#6B3E26" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+   ${g}${tags}${xl}${hits}</svg>`;
+}
+function spark(vals){
+  const ys=vals.filter(v=>v!=null); if(ys.length<2) return '<svg class="spark"></svg>';
+  let lo=Math.min(...ys), hi=Math.max(...ys); if(hi-lo<1){lo-=1;hi+=1;}
+  const n=vals.length; let d='',s=false;
+  vals.forEach((v,i)=>{ if(v==null) return; d+=(s?'L':'M')+(2+60*i/(n-1)).toFixed(1)+','+(21-18*(v-lo)/(hi-lo)).toFixed(1); s=true; });
+  const up = ys[ys.length-1] > ys[ys.length-2];
+  return `<svg class="spark" viewBox="0 0 64 24"><path d="${d}" fill="none" stroke="${up?'#C0392B':ys[ys.length-1]<ys[ys.length-2]?'#1E8E5A':'#A08C7A'}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+const chev = '<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+const sizeSeg = () => `<div class="seg">${SIZES.map(([k,l])=>`<button data-size="${k}" class="${S.size===k?'on':''}">${l}</button>`).join('')}</div>`;
+
+/* ═════════════════ views ═════════════════ */
+function coffeeRow(key, size, v){
+  v=v||latest(); const it=itemAt(v,key) || itemAt(latestLive(),key);
+  const s=sizeFor(it,size), idx=V.indexOf(v), c=change(key,s,idx);
+  const series=V.slice(0,idx+1).map(x=>cost(x,key,s));
+  const roast = RET[key]? RET[key].roast : (it&&it.r? it.r+' roast':'' );
+  const nw = isNew(v,key)? '<span class="tag new">NEW</span>':'';
+  const warn = v.src==='live' && staleLines(v,key).length? '<span class="tag warn">CHECK</span>':'';
+  return `<div class="row tap" data-item="${esc(key)}"><div class="nm"><b>${esc(itemName(key,it))}${nw}${warn}</b><small>${esc(roast)}${s!==size?' · '+sizeLabel(s)+' pack':''}</small></div>
+    ${spark(series)}<div class="val"><b>${tk(c.now)}</b>${c.diff!=null?delta(c.diff):''}</div>${chev}</div>`;
+}
+function vHome(){
+  const v=latest(), lv=latestLive(), R=report(v);
+  const {ret}=fgKeys(lv);
+  let up=0,down=0,same=0;
+  ret.forEach(k=>{ const s=sizeFor(itemAt(v,k),'1000'), c=change(k,s); if(c.diff==null) return; const r=Math.round(c.diff); r>0?up++:r<0?down++:same++; });
+  const moves = ret.map(k=>({k, s:sizeFor(itemAt(v,k),'1000'), c:change(k,sizeFor(itemAt(v,k),'1000'))})).filter(x=>x.c.diff!=null && Math.round(x.c.diff)!==0)
+    .sort((a,b)=>Math.abs(b.c.diff)-Math.abs(a.c.diff)).slice(0,6);
+  const flag = ret.includes('FG-EspressoRoast') ? 'FG-EspressoRoast' : ret[0];
+  const fpts = V.map(x=>({x:verShort(x), y:cost(x,flag,'1000')})).filter(p=>p.y!=null);
+  const inUse = lv? [...beansInUse(lv)] : [];
+  const pl = lv && prevLiveOf(lv);
+  let bmoves, btitle;
+  if(pl){ btitle='Green bean price changes <small>per kg, vs '+esc(verShort(pl))+'</small>';
+    bmoves = Object.keys(lv.beans).filter(b=>pl.beans[b]!=null).map(b=>({b, now:lv.beans[b], d:lv.beans[b]-pl.beans[b], when:lv.date.slice(0,10)})); }
+  else { btitle='Latest shipments <small>per kg, vs shipment before</small>';   // no earlier recorded version yet: use the shipment history
+    bmoves = inUse.map(b=>{ const s=(D.shipments||[]).filter(x=>x[0]===b).sort((a,c)=>a[1]<c[1]?-1:1); const a=s[s.length-1], p=s[s.length-2];
+      return {b, now:a&&a[2], d:a&&p? a[2]-p[2]:null, when:a&&a[1]}; }); }
+  bmoves = bmoves.filter(x=>x.d!=null && Math.round(x.d)!==0).sort((a,b)=>(b.when>a.when?1:b.when<a.when?-1:0)||Math.abs(b.d)-Math.abs(a.d)).slice(0,6);
+  return `
+  <div class="card hero">
+    <div class="k">Latest costing</div>
+    <div class="big">${esc(verShort(v))}</div>
+    <div class="sub">File updated ${dShort(v.date)}${R.p? ' · compared with '+esc(verShort(R.p)):''}</div>
+    <div class="pills"><div class="pill up"><b>${up}</b><span>coffees cost more</span></div><div class="pill down"><b>${down}</b><span>cost less</span></div><div class="pill"><b>${same}</b><span>no change</span></div></div>
+  </div>
+  <button class="btn light" data-report="${V.length-1}" style="margin-bottom:12px">Read the report for ${esc(verShort(v))}</button>
+  <div class="card"><h3>Biggest changes <small>1kg pack</small></h3>
+    ${moves.length? moves.map(x=>`<div class="row tap" data-item="${esc(x.k)}"><div class="nm"><b>${esc(itemName(x.k))}</b><small>now ${tk(x.c.now)}${x.s!=='1000'?' · '+sizeLabel(x.s):''}</small></div><div class="val">${delta(x.c.diff)}</div>${chev}</div>`).join('') : '<div class="note">No cost changes in this version.</div>'}
+  </div>
+  <div class="card tap" data-item="${esc(flag)}"><h3>${esc(itemName(flag))} · 1kg <small>every version</small></h3>${lineChart(fpts,{h:150})}</div>
+  <div class="card"><h3>${btitle}</h3>
+    ${bmoves.length? bmoves.map(x=>`<div class="row tap" data-bean="${esc(x.b)}"><div class="nm"><b>${esc(beanName(x.b))}</b><small>now ${tk(x.now)} · ${dShort(x.when)}</small></div><div class="val">${delta(x.d)}</div>${chev}</div>`).join('') : '<div class="note">No bean price changes.</div>'}
+  </div>
+  ${R.checks.length? `<div class="card"><h3>Numbers to check <small>${R.checks.length}</small></h3><div class="note" style="margin-bottom:6px">These recipes still use an older price for one of their parts, so their cost may be off.</div>
+    ${[...new Set(R.checks.map(c=>c.k))].slice(0,6).map(k=>`<div class="row tap" data-item="${esc(k)}" data-focus="recipe"><div class="nm"><b>${esc(itemName(k,itemAt(v,k)))}</b><small>${R.checks.filter(c=>c.k===k).map(c=>esc(c.name)).join(', ')}</small></div><span class="tag warn">CHECK</span>${chev}</div>`).join('')}</div>`:''}`;
+}
+function vCoffees(){
+  const v=latest(), lv=latestLive()||v, {ret,other}=fgKeys(lv), q=(S.q||'').toLowerCase();
+  const f = k => !q || itemName(k,itemAt(lv,k)).toLowerCase().includes(q);
+  return `${sizeSeg()}<input class="search" id="q" placeholder="Search coffees" value="${esc(S.q||'')}">
+   <div class="sect">Our coffees</div><div class="card">${ret.filter(f).map(k=>coffeeRow(k,S.size)).join('')||'<div class="note">No match</div>'}</div>
+   <div class="sect">Client blends &amp; other coffees · ${other.length}</div><div class="card">${other.filter(f).map(k=>coffeeRow(k,S.size)).join('')||'<div class="note">No match</div>'}</div>
+   <div class="note">Tip: tap a coffee for its cost history. Double-tap to jump straight to its recipe.</div>`;
+}
+function vBeans(){
+  const lv=latestLive(); if(!lv) return '<div class="empty">No green bean prices recorded yet.</div>';
+  const use=beansInUse(lv), q=(S.q||'').toLowerCase();
+  const all=[...new Set([...Object.keys(lv.beans),...(D.shipments||[]).map(x=>x[0])])].filter(b=>!q||beanName(b).toLowerCase().includes(q));
+  const row=b=>{ const s=beanSeries(b), a=s[s.length-1], p=s[s.length-2]; const nw=isNew(lv,null)?'':'';
+    const added = prevLiveOf(lv) && prevLiveOf(lv).beans[b]==null ? '<span class="tag new">NEW</span>':'';
+    return `<div class="row tap" data-bean="${esc(b)}"><div class="nm"><b>${esc(beanName(b))}${added}</b><small>${a?dShort(a.date):''}</small></div>${spark(s.map(x=>x.y))}<div class="val"><b>${tk(a&&a.y)}</b>${p?delta(a.y-p.y):''}</div>${chev}</div>`; };
+  const inU=all.filter(b=>use.has(b)).sort((a,b)=>beanName(a).localeCompare(beanName(b)));
+  const rest=all.filter(b=>!use.has(b)).sort((a,b)=>beanName(a).localeCompare(beanName(b)));
+  return `<input class="search" id="q" placeholder="Search beans" value="${esc(S.q||'')}">
+   <div class="sect">Beans in our recipes now · ${inU.length}</div><div class="card">${inU.map(row).join('')||'<div class="note">No match</div>'}</div>
+   <div class="sect">Other beans (file and shipment history) · ${rest.length}</div><div class="card">${rest.map(row).join('')||'<div class="note">No match</div>'}</div>
+   <div class="note">Price per kg of green (unroasted) beans, landed cost.</div>`;
+}
+function vVersions(){
+  return `<div class="note" style="margin-bottom:12px">A new version is saved each time the costing file's name changes. Tap one for its report.</div>` +
+   V.map((v,i)=>i).reverse().map(i=>{ const v=V[i], R=report(v);
+     const tag = v.src==='live'? '<span class="tag new" style="background:#2B1B14">RECORDED</span>' : '<span class="tag old">OLD HISTORY FILE</span>';
+     const bits=[]; if(R.costUp.length) bits.push(`<span class="d up">▲ ${R.costUp.length} cost more</span>`); if(R.costDown.length) bits.push(`<span class="d down">▼ ${R.costDown.length} cost less</span>`);
+     if(R.itemsNew.length) bits.push(`<span class="d same">${R.itemsNew.length} new</span>`); if(R.recipes.length) bits.push(`<span class="d same">${R.recipes.length} recipe changes</span>`);
+     return `<div class="card tap" data-report="${i}" style="cursor:pointer"><div style="display:flex;align-items:center;gap:8px"><div style="flex:1"><b style="font-size:17px">${esc(verShort(v))}</b>${tag}<div style="color:var(--mute);font-size:12.5px">${dShort(v.date)}${v.src==='live'?' · '+esc(v.name.replace(/\.xlsx$/i,'')):''}</div></div>${chev}</div>
+      ${bits.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${bits.join('')}</div>`: (i===0?'<div style="margin-top:6px;color:var(--mute);font-size:13px">First version on record</div>':'')}</div>`;
+   }).join('');
+}
+function vReport(i){
+  const v=V[i], R=report(v), it=k=>itemName(k,itemAt(v,k)||itemAt(R.p,k));
+  const li=(arr,f)=>arr.length? '<ul>'+arr.map(f).join('')+'</ul>' : '';
+  const sec=(t,body)=> body? `<h4>${t}</h4>${body}`:'';
+  let body = '';
+  if(!R.p) body='<div class="note">This is the first version on record, so there is nothing to compare with.</div>';
+  else {
+    body += sec('Green beans (per kg)', li(R.beansUp,x=>`<li><b>${esc(beanName(x.b))}</b> up ${tk(x.d)} to ${tk(x.x)}</li>`)+li(R.beansDown,x=>`<li><b>${esc(beanName(x.b))}</b> down ${tk(-x.d)} to ${tk(x.x)}</li>`)+li(R.beansNew,x=>`<li>New bean: <b>${esc(beanName(x.b))}</b> at ${tk(x.x)}</li>`));
+    body += sec('Coffees that cost more', li(R.costUp,x=>`<li><a data-item="${esc(x.k)}"><b>${esc(it(x.k))}</b></a> ${sizeLabel(x.s)}: up ${tk(x.d)} to ${tk(x.now)}</li>`));
+    body += sec('Coffees that cost less', li(R.costDown,x=>`<li><a data-item="${esc(x.k)}"><b>${esc(it(x.k))}</b></a> ${sizeLabel(x.s)}: down ${tk(-x.d)} to ${tk(x.now)}</li>`));
+    body += sec('New in the file', li(R.itemsNew,k=>`<li><a data-item="${esc(k)}"><b>${esc(it(k))}</b></a> <span style="color:var(--mute)">${typeLabel(itemAt(v,k).t)}</span></li>`));
+    body += sec('No longer in the file', li(R.itemsGone,x=>`<li>${esc(x.n)}</li>`));
+    body += sec('Recipe changes', li(R.recipes,x=>`<li><a data-item="${esc(x.k)}" data-focus="recipe"><b>${esc(it(x.k))}</b></a>: ${x.ch.map(esc).join('; ')}</li>`));
+    body += sec('⚠ To check – recipe uses an old price', li(R.checks,x=>`<li><a data-item="${esc(x.k)}" data-focus="recipe"><b>${esc(it(x.k))}</b></a>: ${x.wrong? `${esc(x.name)} is typed in at ${tk(x.used)}/kg (the price of ${esc(x.wrong)}), but it costs ${tk(x.now)}/kg` : `uses ${esc(x.name)} at ${tk(x.used)}/kg, but it now costs ${tk(x.now)}/kg`}</li>`));
+    if(v.src!=='live') body += `<div class="note" style="margin-top:12px">This month comes from the old hand-made history file, so only finished coffee costs are known. Bean prices and recipes are recorded from the first automatic version onwards.</div>`;
+    if(!body.replace(/<[^>]+>/g,'').trim()) body='<div class="note">Nothing changed compared with the previous version.</div>';
+  }
+  const lvl = v.src==='live';
+  return `<div class="card hero"><div class="k">Version report</div><div class="big">${esc(verShort(v))}</div>
+     <div class="sub">${dShort(v.date)}${lvl?' · '+esc(v.name.replace(/\.xlsx$/i,'')):' · from old history file'}</div>
+     ${R.p?`<div class="sub" style="margin-top:6px">Compared with ${esc(verShort(R.p))} (${dShort(R.p.date)})</div>`:''}</div>
+   <div class="card rep">${body}</div>
+   <button class="btn" data-sharerep="${i}">Share this report</button>
+   <div class="sect">All coffee costs in ${esc(verShort(v))}</div>${sizeSeg()}
+   <div class="card">${fgKeys(lvl?v:latestLive()).ret.concat(lvl?fgKeys(v).other:[]).filter(k=>itemAt(v,k)).map(k=>coffeeRow(k,S.size,v).replace('data-item=','data-ver="'+i+'" data-item=')).join('')||'<div class="note">No coffees in this version.</div>'}</div>`;
+}
+function vItem(key, vi, focus){
+  const pts=[], idxs=[];
+  V.forEach((v,i)=>{ if(itemAt(v,key)) idxs.push(i); });
+  if(vi==null || !itemAt(V[vi],key)) vi = idxs[idxs.length-1];
+  const v=V[vi], it=itemAt(v,key) || {};
+  const base = itemAt(latestLive(),key) || it;
+  const t = base.t || 'FG';
+  const s = sizeFor(it.c? it:base, t==='FG'? S.size : '1000');
+  idxs.forEach(i=>pts.push({x:verShort(V[i]), y:cost(V[i],key,s), i}));
+  const selPos = idxs.indexOf(vi);
+  const c = change(key,s,vi), first = pts.find(p=>p.y!=null);
+  const roast = RET[key]? RET[key].roast : (base.r? base.r+' roast':'');
+  let html = `<div class="dhead" style="margin:2px 4px 12px"><div class="s">${typeLabel(t)}${roast?' · '+esc(roast):''}</div><div class="t">${esc(itemName(key,base))}${isNew(v,key)?'<span class="tag new">NEW</span>':''}</div></div>`;
+  if(t==='FG' && base.c && Object.keys(base.c).some(k=>['250','400','1000'].includes(k))) html += sizeSeg();
+  html += `<div class="card"><div style="color:var(--mute);font-size:13px">Cost of one ${sizeLabel(s)}${t==='FG'?' pack':''} in ${esc(verShort(v))}</div>
+    <div class="bigcost">${tk(c.now)}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px">${c.diff!=null?delta(c.diff)+` <span style="color:var(--mute);font-size:12.5px">vs ${esc(verShort(c.prev))}</span>`:''}</div>
+    ${first && c.now!=null && first.i!==vi ? `<div style="color:var(--mute);font-size:12.5px;margin-top:6px">Since ${esc(first.x)}: ${delta(c.now-first.y)}</div>`:''}
+    <div style="margin-top:10px">${lineChart(pts,{sel:selPos,id:'item'})}</div>
+    <div class="chips">${idxs.map(i=>`<button class="chip ${i===vi?'on':''}" data-pick="${i}">${esc(verShort(V[i]))}</button>`).join('')}</div></div>`;
+  // cost split
+  if(it.p && it.p[s]){
+    const [m,pk,oh]=it.p[s], tot=m+pk+oh||1;
+    html += `<div class="card"><h3>What makes up the cost <small>${sizeLabel(s)}</small></h3>
+      <div class="split"><i style="width:${m/tot*100}%;background:${COL.coffee}"></i><i style="width:${pk/tot*100}%;background:${COL.pack}"></i><i style="width:${oh/tot*100}%;background:${COL.over}"></i></div>
+      <div class="legend"><span><i class="dot" style="background:${COL.coffee}"></i>Coffee</span><b>${tk(m)}</b></div>
+      ${pk?`<div class="legend"><span><i class="dot" style="background:${COL.pack}"></i>Bag and label</span><b>${tk(pk)}</b></div>`:''}
+      <div class="legend"><span><i class="dot" style="background:${COL.over}"></i>Roasting, staff, power &amp; overheads</span><b>${tk(oh)}</b></div></div>`;
+  }
+  // price & money kept
+  const pr = D.prices && D.prices[key] && D.prices[key][s];
+  if(t==='FG' && pr && c.now!=null){
+    const ex = pr/(1+(D.vat||0.15)), keep = ex - c.now;
+    html += `<div class="card"><h3>Selling price <small>wholesale list</small></h3>
+      <div class="legend"><span>Price with VAT</span><b>${tk(pr)}</b></div>
+      <div class="legend"><span>Price without VAT</span><b>${tk(ex)}</b></div>
+      <div class="legend"><span>Cost (${esc(verShort(v))})</span><b>${tk(c.now)}</b></div>
+      <div class="legend" style="border-top:1px solid var(--line);margin-top:4px;padding-top:9px"><span><b>We keep per pack</b></span><b style="color:${keep>=0?'var(--down)':'var(--up)'};font-size:17px">${tk(keep)}</b></div></div>`;
+  }
+  // recipe
+  html += `<div class="card" id="recipe"><h3>Recipe <small>${esc(verShort(v))}</small></h3>`;
+  if(!it.rec){
+    html += `<div class="note">The recipe was not recorded for ${esc(verShort(v))} (old history file). Pick a recorded version above to see its recipe.</div>`;
+  } else {
+    const L=links(v)[key]||[], stale=staleLines(v,key), batch=it.rec.reduce((a,r)=>a+r[2],0);
+    it.rec.forEach((r,i)=>{
+      const l=L[i], st=stale.find(x=>x.i===i);
+      const nm = l? (l.bean? beanName(l.bean) : itemName(l.named||l.item, v.items[l.named||l.item])) : pretty(r[0]);
+      const sub = l? (l.bean? 'Green beans' : (v.items[l.item].t==='SFGB'?'Blend':'Roasted beans')) : (r[1]||'');
+      const attrs = l? (l.bean? `data-bean="${esc(l.bean)}"` : `data-item="${esc(l.item)}" data-ver="${vi}"`) : '';
+      html += `<div class="row ${l?'tap':''}" ${attrs}><div class="nm"><b>${esc(nm)}${st?'<span class="tag warn">OLD PRICE</span>':''}</b>
+        <small>${esc(sub)} · ${kg(r[2])} kg${it.rec.length>1?' of '+kg(batch)+' kg':''} · ${tk(r[3])}/kg</small></div>
+        <div class="val"><b>${tk(r[2]*r[3])}</b></div>${l?chev:''}</div>`;
+      if(st) html += `<div class="warnbox">${st.wrong? `This line is named ${esc(st.name)} (${tk(st.now)}/kg), but the price typed in is ${tk(st.used)}/kg, which is the price of ${esc(st.wrong)}.` : `This recipe uses ${esc(st.name)} at ${tk(st.used)}/kg, but in this version it costs ${tk(st.now)}/kg.`} The cost above may be ${st.now>st.used?'too low':'too high'}.</div>`;
+    });
+    if(t==='SFG' && it.w){ const out=batch*(1-it.w); html += `<div class="note" style="margin-top:10px">${kg(batch)} kg of green beans roast down to about ${kg(out)} kg of roasted coffee (${Math.round((batch-out)*10)/10} kg lost in roasting).</div>`; }
+  }
+  html += `</div>`;
+  // used in
+  if(t!=='FG' && v.src==='live'){
+    const ub=usedBy(v,key,false);
+    if(ub.length) html += `<div class="card"><h3>Used in <small>${ub.length}</small></h3>${ub.map(k=>`<div class="row tap" data-item="${esc(k)}" data-ver="${vi}"><div class="nm"><b>${esc(itemName(k,v.items[k]))}</b><small>${typeLabel(v.items[k].t)}</small></div>${chev}</div>`).join('')}</div>`;
+  }
+  return {html, focus};
+}
+function vBean(b){
+  const s=beanSeries(b), a=s[s.length-1], p=s[s.length-2], lv=latestLive();
+  const ub = lv? usedBy(lv,b,true):[];
+  const pts = s.map(x=>({x: x.date.slice(8,10)+' '+MON[+x.date.slice(5,7)-1]+' '+x.date.slice(2,4), y:x.y}));
+  return `<div class="dhead" style="margin:2px 4px 12px"><div class="s">Green beans · per kg</div><div class="t">${esc(beanName(b))}</div>${beanName(b)!==b?`<div class="s">In the costing file as “${esc(b)}”</div>`:''}</div>
+   <div class="card"><div style="color:var(--mute);font-size:13px">Latest price per kg</div><div class="bigcost">${tk(a&&a.y)}</div>
+     ${p?`<div>${delta(a.y-p.y)} <span style="color:var(--mute);font-size:12.5px">vs ${dShort(p.date)}</span></div>`:''}
+     <div style="margin-top:10px">${lineChart(pts,{})}</div></div>
+   <div class="card"><h3>Price history <small>${s.length} prices</small></h3>
+     ${s.slice().reverse().map((x,i,arr)=>{ const nx=arr[i+1]; return `<div class="row"><div class="nm"><b>${dShort(x.date)}</b><small>${esc(x.lab)}</small></div><div class="val"><b>${tk(x.y)}</b>${nx?delta(x.y-nx.y):''}</div></div>`; }).join('')}</div>
+   ${ub.length?`<div class="card"><h3>Roasted in <small>${esc(verShort(lv))}</small></h3>${ub.map(k=>`<div class="row tap" data-item="${esc(k)}"><div class="nm"><b>${esc(itemName(k,lv.items[k]))}</b><small>${esc(lv.items[k].r||'')} roast</small></div>${chev}</div>`).join('')}</div>`:''}`;
+}
+
+/* ═════════════════ navigation & rendering ═════════════════ */
+function render(){
+  const top = S.stack[S.stack.length-1];
+  const view=$('view'); let focus=null, title='North End Costing', sub='';
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===S.tab));
+  $('back').style.display = top? 'grid':'none';
+  $('share').style.display = top && top.p==='report' ? 'grid':'none';
+  if(!D){ view.innerHTML='<div class="empty">Loading…</div>'; return; }
+  if(!V.length){ view.innerHTML='<div class="empty">No versions recorded yet.</div>'; return; }
+  sub = 'Latest: '+verShort(latest())+' · '+dShort(latest().date);
+  if(!top){
+    title = {home:'North End Costing',coffees:'Coffee costs',beans:'Green beans',versions:'Versions'}[S.tab];
+    view.innerHTML = S.tab==='home'?vHome(): S.tab==='coffees'?vCoffees(): S.tab==='beans'?vBeans(): vVersions();
+  } else if(top.p==='item'){ const r=vItem(top.key, top.vi, top.focus); view.innerHTML=r.html; focus=r.focus; title=itemName(top.key, itemAt(latestLive(),top.key)||itemAt(latest(),top.key)); top.focus=null; }
+  else if(top.p==='bean'){ view.innerHTML=vBean(top.b); title=beanName(top.b); }
+  else if(top.p==='report'){ view.innerHTML=vReport(top.i); title='Report · '+verShort(V[top.i]); }
+  $('ttl').textContent=title; $('sub').textContent=sub;
+  const q=$('q'); if(q){ q.oninput=()=>{ S.q=q.value; const pos=q.selectionStart; render(); const n=$('q'); n.focus(); n.setSelectionRange(pos,pos); }; }
+  const ch=document.querySelector('.chip.on'); if(ch) ch.parentNode.scrollLeft = ch.offsetLeft - ch.parentNode.offsetWidth/2 + ch.offsetWidth/2;
+  if(focus==='recipe'){ const el=$('recipe'); if(el) setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60); }
+}
+function go(page){ S.stack.push(page); history.pushState({d:S.stack.length},''); render(); window.scrollTo(0,0); }
+function back(){ if(S.stack.length){ history.back(); } }
+window.addEventListener('popstate',()=>{ if(S.stack.length){ S.stack.pop(); render(); } });
+
+let tapTimer=null, tapKey=null;
+document.addEventListener('click', e=>{
+  const t=e.target.closest('[data-tab],[data-size],[data-item],[data-bean],[data-report],[data-pick],[data-pt],[data-sharerep]');
+  if(!t) return;
+  if(t.dataset.tab){ S.tab=t.dataset.tab; S.q=''; const n=S.stack.length; S.stack=[]; if(n) history.go(-n); render(); window.scrollTo(0,0); return; }
+  if(t.dataset.size){ S.size=t.dataset.size; LS('nec_size',S.size); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
+  if(t.dataset.sharerep){ shareReport(+t.dataset.sharerep); return; }
+  if(t.dataset.report){ go({p:'report', i:+t.dataset.report}); return; }
+  if(t.dataset.pick || t.dataset.pt){
+    const top=S.stack[S.stack.length-1]; if(!top||top.p!=='item') return;
+    let vi;
+    if(t.dataset.pick) vi=+t.dataset.pick; else { const idxs=[]; V.forEach((v,i)=>{ if(itemAt(v,top.key)) idxs.push(i); }); vi=idxs[+t.dataset.pt]; }
+    if(vi==null) return; top.vi=vi; const y=window.scrollY; render(); window.scrollTo(0,y); return;
+  }
+  if(t.dataset.bean){ go({p:'bean', b:t.dataset.bean}); return; }
+  if(t.dataset.item){
+    const key=t.dataset.item, vi=t.dataset.ver!=null? +t.dataset.ver : undefined, focus=t.dataset.focus||null;
+    if(focus){ go({p:'item',key,vi,focus}); return; }
+    if(tapTimer && tapKey===key){ clearTimeout(tapTimer); tapTimer=null; go({p:'item',key,vi,focus:'recipe'}); return; }  // double-tap → recipe
+    tapKey=key; clearTimeout(tapTimer);
+    tapTimer=setTimeout(()=>{ tapTimer=null; go({p:'item',key,vi}); }, 260);
+  }
+});
+$('back').onclick=back;
+$('share').onclick=()=>{ const top=S.stack[S.stack.length-1]; if(top&&top.p==='report') shareReport(top.i); };
+function shareReport(i){
+  const txt=reportText(report(V[i]));
+  if(navigator.share) navigator.share({title:'Costing update '+verShort(V[i]), text:txt}).catch(()=>{});
+  else if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>status('Report copied – paste it into WhatsApp or email.'));
+}
+
+/* ═════════════════ loading ═════════════════ */
+function status(t){ $('status').textContent=t||''; }
+function setData(d){ D=d; _links.clear(); V=(d.versions||[]).slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0); render(); }
+async function load(showLock){
+  if(window.EMBED_DATA){ setData(window.EMBED_DATA); status('Preview with the live file data (V03.12)'); return; }
+  const url=(window.APP_CONFIG||{}).feedUrl, pw=LS('nec_pw');
+  if(!pw){ lock(); return; }
+  if(!url || /PASTE_/.test(url)){ status('The app is not connected yet (feed address missing in config.js).'); return; }
+  status('Updating…');
+  try{
+    const r=await fetch(url+(url.includes('?')?'&':'?')+'key='+encodeURIComponent(pw)+'&t='+Date.now(),{cache:'no-store'});
+    const d=await r.json();
+    if(!d.ok){ if(d.error==='password'){ LS('nec_pw',null); lock('That password did not work.'); } else status('Could not load: '+(d.error||'unknown')); return; }
+    try{ LS('nec_data', JSON.stringify(d)); }catch(e){}
+    setData(d); status('Up to date · checked '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
+  }catch(e){ status(D? 'Offline – showing saved numbers' : 'No internet – could not load the numbers.'); }
+}
+function lock(msg){ $('lock').style.display='flex'; $('pwerr').textContent=msg||''; setTimeout(()=>$('pw').focus(),50); }
+$('pwgo').onclick=()=>{ const v=$('pw').value.trim(); if(!v) return; LS('nec_pw',v); $('lock').style.display='none'; load(); };
+$('pw').addEventListener('keydown',e=>{ if(e.key==='Enter') $('pwgo').click(); });
+$('refresh').onclick=()=>load();
+
+// Android back button (in the installed app)
+try{ const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+  if(A) A.addListener('backButton',()=>{ if(S.stack.length) back(); else if(S.tab!=='home'){ S.tab='home'; render(); } else A.exitApp(); }); }catch(e){}
+if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capacitor) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+(function start(){
+  const c=LS('nec_data'); if(c){ try{ setData(JSON.parse(c)); }catch(e){} }
+  render(); load();
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden && D) load(); });
+})();
+</script>
+</body>
+</html>

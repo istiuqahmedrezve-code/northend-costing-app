@@ -1,0 +1,7 @@
+{
+  "appId": "com.northend.costing",
+  "appName": "North End Costing",
+  "webDir": "www",
+  "backgroundColor": "#2B1B14",
+  "android": { "allowMixedContent": false }
+}
